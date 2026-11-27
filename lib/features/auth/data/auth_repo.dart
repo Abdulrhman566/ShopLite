@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:session_17_10/core/service/hive_constant.dart';
+import 'package:session_17_10/features/products/data/cart_item_model.dart';
 
 class AuthRepo {
   final FirebaseAuth auth = FirebaseAuth.instance;
@@ -49,4 +50,45 @@ class AuthRepo {
 
   Future<bool> isLoggedIn() async =>
       sesssionBox.containsKey(HiveConstant.userIdBox);
+
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await auth.sendPasswordResetEmail(email: email);
+    } catch (e) {
+      throw Exception(e.toString());
+    }
+  }
+
+  Future<void> SaveOrder({required CartItemModel cartItem}) async {
+    final user = auth.currentUser?.uid;
+
+    try {
+      await Firestore.collection('users')
+          .doc(user)
+          .collection('orders')
+          .add(cartItem.toJson());
+    } catch (e) {
+      throw Exception(e.toString());
+    }
+  }
+
+  Future<List<CartItemModel>> getAllOrders() async {
+    final user = auth.currentUser;
+
+    if (user == null) {
+      throw Exception(" user is not logged in ");
+    }
+
+    try {
+      final order = await Firestore.collection('users')
+          .doc(user.uid)
+          .collection('orders')
+          .get();
+      return order.docs
+          .map((doc) => CartItemModel.fromlson(doc.data()))
+          .toList();
+    } catch (e) {
+      throw Exception(" failed to fetch orders: $e ");
+    }
+  }
 }

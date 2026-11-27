@@ -53,4 +53,16 @@ class ProductModel extends HiveObject {
           : 0,
     );
   }
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'price': price,
+      'thumbnail': image,
+      'category': category,
+      'rating': rating,
+      'ratingCount': ratingCount,
+    };
+  }
 }
